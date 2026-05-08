@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小说转视频分镜工作台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08080d; --surface: #101018; --surface-alt: #161620;
+  --border: #ffffff0a; --border-hover: #c8a96425;
+  --gold: #c8a964; --gold-light: #e8d5a0; --gold-dim: #c8a96418;
+  --text: #e8e6e1; --text-dim: #8a8880; --text-muted: #4a4840;
+  --accent: #2a6b5a; --error: #c25450; --success: #5a9a6a;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: 'Noto Serif SC', serif; }
+.mono { font-family: 'DM Mono', monospace; }
+
+/* Layout */
+.container { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+.header { padding: 32px 20px 0; text-align: center; }
+.header .tag { font-size: 10px; letter-spacing: 0.3em; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; }
+.header h1 { font-size: 24px; font-weight: 700; color: var(--gold-light); margin-bottom: 4px; }
+.header p { color: var(--text-muted); font-size: 11px; }
+
+/* Steps */
+.steps { display: flex; align-items: center; margin: 0 auto 32px; max-width: 480px; }
+.step-dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border: 2px solid var(--text-muted); color: var(--text-muted); transition: all 0.3s; }
+.step-dot.active { border-color: var(--gold); color: var(--gold); }
+.step-dot.done { border-color: var(--gold); background: var(--gold); color: var(--bg); }
+.step-label { font-size: 10px; margin-top: 4px; color: var(--text-muted); white-space: nowrap; }
+.step-label.active { color: var(--gold-light); }
+.step-line { flex: 1; height: 1px; margin: 0 6px; margin-bottom: 16px; background: var(--text-muted); opacity: 0.25; transition: all 0.3s; }
+.step-line.done { background: var(--gold); opacity: 1; }
+
+/* Model Selector */
+.model-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.model-chip { display: flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 7px; background: var(--surface); border: 1.5px solid var(--border); color: var(--text-dim); cursor: pointer; font-size: 12px; transition: all 0.15s; }
+.model-chip.active { border-color: currentColor; }
+.model-desc { color: var(--text-muted); font-size: 11px; margin-bottom: 16px; }
+
+/* Upload */
+.upload-zone { border: 1.5px dashed var(--text-muted); border-radius: 11px; padding: 40px 20px; text-align: center; cursor: pointer; background: var(--surface); transition: all 0.3s; }
+.upload-zone:hover { border-color: var(--gold); }
+.upload-zone.has-file { border-color: var(--success); background: rgba(90,154,106,0.03); }
+.upload-zone .icon { font-size: 28px; margin-bottom: 8px; opacity: 0.6; }
+.upload-zone .label { font-size: 13px; color: var(--text-dim); }
+.upload-zone .hint { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+/* Preview */
+.preview { margin-top: 14px; padding: 12px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border); }
+.preview-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.preview-text { color: var(--text-dim); font-size: 11px; line-height: 1.8; max-height: 80px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent); mask-image: linear-gradient(to bottom, black 50%, transparent); }
+
+/* Buttons */
+.btn-primary { width: 100%; padding: 12px 0; background: var(--gold); color: var(--bg); border: none; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Noto Serif SC', serif; transition: all 0.2s; margin-top: 12px; }
+.btn-primary:disabled { background: rgba(74,72,64,0.2); color: var(--text-muted); cursor: not-allowed; }
+.btn-primary:not(:disabled):hover { filter: brightness(1.1); }
+.btn-secondary { display: block; margin: 24px auto 0; padding: 6px 20px; background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 5px; font-size: 10px; cursor: pointer; }
+.btn-export { background: transparent; border: 1px solid rgba(200,169,100,0.2); color: var(--gold); border-radius: 6px; padding: 6px 16px; font-size: 11px; cursor: pointer; }
+
+/* Cards */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-bottom: 22px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 16px; transition: border-color 0.2s; }
+.card:hover { border-color: var(--border-hover); }
+
+/* Shot */
+.shot-prompt-box { background: var(--bg); border-radius: 7px; padding: 12px; position: relative; border: 1px solid var(--border); margin-top: 12px; }
+.btn-copy { position: absolute; top: 8px; right: 8px; background: var(--gold-dim); border: none; border-radius: 4px; padding: 3px 9px; color: var(--gold); font-size: 10px; cursor: pointer; }
+.btn-copy.copied { background: rgba(90,154,106,0.1); color: var(--success); }
+
+/* Spinner */
+.spinner-wrap { text-align: center; padding: 52px 20px; }
+.spinner { width: 44px; height: 44px; margin: 0 auto 18px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--gold); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Error */
+.error-box { background: rgba(194,84,80,0.06); border: 1px solid rgba(194,84,80,0.12); border-radius: 7px; padding: 9px 12px; margin-bottom: 16px; color: var(--error); font-size: 11px; }
+
+/* Style tag */
+.style-tag { background: var(--gold-dim); border: 1px solid rgba(200,169,100,0.08); border-radius: 7px; padding: 9px 12px; margin-bottom: 18px; color: var(--gold-light); font-size: 12px; }
+.mood-tag { display: inline-block; padding: 2px 8px; border-radius: 16px; background: rgba(42,107,90,0.08); color: var(--accent); font-size: 9px; }
+
+.section-title { color: var(--gold-light); font-size: 14px; margin-bottom: 10px; font-weight: 600; }
+.section-count { color: var(--text-muted); font-size: 10px; font-weight: 400; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag mono">NOVEL → STORYBOARD</div>
+  <h1>小说转视频分镜工作台</h1>
+  <p class="mono">Claude · DeepSeek · Gemini · GPT — 每步可选不同模型</p>
+</div>
+
+<div class="container">
+  <!-- Step Bar -->
+  <div class="steps" id="stepBar"></div>
+
+  <!-- Error -->
+  <div class="error-box mono hidden" id="errorBox"></div>
+
+  <!-- Step 0: Upload -->
+  <div id="step0">
+    <div class="model-chips" id="modelChips"></div>
+    <div class="model-desc mono" id="modelDesc"></div>
+
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept=".txt,.md" style="display:none">
+      <div class="icon" id="uploadIcon">✦</div>
+      <div class="label" id="uploadLabel">拖拽小说文件到这里，或点击上传</div>
+      <div class="hint mono">.txt / .md</div>
+    </div>
+
+    <div class="preview hidden" id="previewBox">
+      <div class="preview-header">
+        <span style="color:var(--text-dim);font-size:11px" id="previewName"></span>
+        <span class="mono" style="color:var(--text-muted);font-size:10px" id="previewCount"></span>
+      </div>
+      <div class="preview-text" id="previewText"></div>
+    </div>
+
+    <button class="btn-primary" id="btnExtract" disabled>开始提炼资产 →</button>
+  </div>
+
+  <!-- Step 1: Loading extract -->
+  <div class="hidden" id="step1">
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <div style="color:var(--gold-light);font-size:13px" id="loadMsg1"></div>
+    </div>
+  </div>
+
+  <!-- Step 2: Assets -->
+  <div class="hidden" id="step2">
+    <div class="style-tag hidden" id="styleTag"></div>
+
+    <h3 class="section-title">角色 <span class="section-count" id="charCount"></span></h3>
+    <div class="card-grid" id="charGrid"></div>
+
+    <h3 class="section-title">场景 <span class="section-count" id="sceneCount"></span></h3>
+    <div class="card-grid" id="sceneGrid"></div>
+
+    <div class="model-chips" id="modelChips2" style="margin-top:20px"></div>
+
+    <button class="btn-primary" id="btnBoard">生成视频分镜 →</button>
+  </div>
+
+  <!-- Step 3: Loading storyboard -->
+  <div class="hidden" id="step3">
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <div style="color:var(--gold-light);font-size:13px" id="loadMsg2"></div>
+    </div>
+  </div>
+
+  <!-- Step 4: Storyboard -->
+  <div class="hidden" id="step4">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 class="section-title" style="margin:0">分镜脚本 <span class="section-count" id="shotCount"></span></h3>
+      <button class="btn-export mono" id="btnExport">↓ 导出全部</button>
+    </div>
+    <div id="shotList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+
+  <!-- Reset -->
+  <button class="btn-secondary mono hidden" id="btnReset">重新开始</button>
+</div>
+
+<script>
+// ============================================================
+// 🔑 注意：整个前端代码中没有任何提示词模板！
+//    所有提示词都在后端 /api/extract 和 /api/storyboard 中
+//    用户打开浏览器开发者工具也看不到任何模板内容
+// ============================================================
+
+const API_BASE = "";  // 同域部署，留空即可；跨域时填后端地址
+
+const MODELS = [
+  { id: "claude",   name: "Claude",   full: "Claude Sonnet 4",   color: "#d4a27a", icon: "◈", desc: "推理与创作俱佳" },
+  { id: "deepseek", name: "DeepSeek", full: "DeepSeek V4 Pro",   color: "#4a9eff", icon: "◆", desc: "性价比高，中文优秀" },
+  { id: "gemini",   name: "Gemini",   full: "Gemini 3.1 Pro",    color: "#4a8fc2", icon: "◇", desc: "多模态能力强" },
+  { id: "openai",   name: "GPT",      full: "GPT-5.5",           color: "#10a37f", icon: "○", desc: "全能型通用模型" },
+];
+
+let state = {
+  step: 0,
+  novelText: "",
+  fileName: "",
+  assets: null,
+  storyboard: null,
+  extractModel: "claude",
+  boardModel: "claude",
+};
+
+// --- Render helpers ---
+function $(id) { return document.getElementById(id); }
+function show(id) { $(id).classList.remove("hidden"); }
+function hide(id) { $(id).classList.add("hidden"); }
+
+function renderStepBar() {
+  const steps = ["上传小说", "提炼资产", "生成分镜"];
+  const cur = state.step >= 4 ? 3 : state.step >= 2 ? 2 : state.step >= 1 ? 1 : 0;
+  let html = "";
+  steps.forEach((s, i) => {
+    const cls = cur > i ? "done" : cur === i ? "active" : "";
+    const lblCls = cur >= i ? "active" : "";
+    html += `<div style="display:flex;flex-direction:column;align-items:center;min-width:40px">
+      <div class="step-dot mono ${cls}">${cur > i ? "✓" : i + 1}</div>
+      <div class="step-label mono ${lblCls}">${s}</div>
+    </div>`;
+    if (i < 2) html += `<div class="step-line ${cur > i ? "done" : ""}"></div>`;
+  });
+  $("stepBar").innerHTML = html;
+}
+
+function renderModelChips(containerId, selected, onChange) {
+  const el = $(containerId);
+  el.innerHTML = "";
+  MODELS.forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = `model-chip mono ${m.id === selected ? "active" : ""}`;
+    btn.style.color = m.id === selected ? m.color : "";
+    btn.style.borderColor = m.id === selected ? m.color + "45" : "";
+    btn.style.background = m.id === selected ? m.color + "12" : "";
+    btn.innerHTML = `<span>${m.icon}</span> ${m.name}`;
+    btn.onclick = () => onChange(m.id);
+    el.appendChild(btn);
+  });
+}
+
+function showError(msg) {
+  $("errorBox").textContent = msg;
+  show("errorBox");
+}
+function hideError() { hide("errorBox"); }
+
+// --- API calls (no prompts here!) ---
+async function apiCall(endpoint, body) {
+  const res = await fetch(`${API_BASE}/api/${endpoint}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok || data.detail) {
+    throw new Error(data.detail || `请求失败 (${res.status})`);
+  }
+  return data.data;
+}
+
+// --- Step transitions ---
+function goStep(n) {
+  state.step = n;
+  ["step0","step1","step2","step3","step4"].forEach(id => hide(id));
+  show(`step${n}`);
+  if (n >= 2) show("btnReset"); else hide("btnReset");
+  renderStepBar();
+}
+
+// --- Init ---
+function init() {
+  renderStepBar();
+  renderModelChips("modelChips", state.extractModel, id => {
+    state.extractModel = id;
+    renderModelChips("modelChips", state.extractModel, arguments.callee);
+    const m = MODELS.find(x => x.id === id);
+    $("modelDesc").textContent = `${m.full} — ${m.desc}`;
+    $("btnExtract").textContent = `用 ${m.icon} ${m.name} 提炼资产 →`;
+  });
+  const em = MODELS.find(x => x.id === state.extractModel);
+  $("modelDesc").textContent = `${em.full} — ${em.desc}`;
+  $("btnExtract").textContent = `用 ${em.icon} ${em.name} 提炼资产 →`;
+
+  // File upload
+  const fileInput = $("fileInput");
+  const zone = $("uploadZone");
+
+  fileInput.onchange = e => handleFile(e.target.files[0]);
+  zone.ondragover = e => { e.preventDefault(); zone.style.borderColor = "var(--gold)"; };
+  zone.ondragleave = () => { zone.style.borderColor = ""; };
+  zone.ondrop = e => { e.preventDefault(); zone.style.borderColor = ""; handleFile(e.dataTransfer.files[0]); };
+
+  // Buttons
+  $("btnExtract").onclick = doExtract;
+  $("btnReset").onclick = () => { state = { ...state, step:0, novelText:"", fileName:"", assets:null, storyboard:null }; hideError(); location.reload(); };
+}
+
+function handleFile(f) {
+  if (!f) return;
+  state.fileName = f.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.novelText = e.target.result;
+    $("uploadIcon").textContent = "📄";
+    $("uploadLabel").textContent = f.name;
+    $("uploadLabel").style.color = "var(--success)";
+    zone.classList.add("has-file");
+    $("previewName").textContent = f.name;
+    $("previewCount").textContent = state.novelText.length.toLocaleString() + " 字";
+    $("previewText").textContent = state.novelText.slice(0, 400);
+    show("previewBox");
+    $("btnExtract").disabled = false;
+  };
+  reader.readAsText(f);
+}
+
+async function doExtract() {
+  hideError();
+  const em = MODELS.find(x => x.id === state.extractModel);
+  $("loadMsg1").textContent = `${em.name} 正在分析小说...`;
+  goStep(1);
+  try {
+    // 🔒 只发送小说文本和模型选择，提示词在后端拼接
+    const result = await apiCall("extract", {
+      novel_text: state.novelText,
+      model: state.extractModel,
+    });
+    state.assets = result;
+    renderAssets();
+    goStep(2);
+  } catch (e) {
+    showError("提炼失败：" + e.message);
+    goStep(0);
+  }
+}
+
+function renderAssets() {
+  const a = state.assets;
+  if (a.style) { $("styleTag").innerHTML = `<span class="mono" style="font-size:10px;margin-right:5px">风格</span>${a.style}`; show("styleTag"); }
+
+  $("charCount").textContent = a.characters?.length || 0;
+  $("charGrid").innerHTML = (a.characters || []).map(c => `
+    <div class="card">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:12px;font-weight:700">${c.name?.[0] || "?"}</div>
+        <div>
+          <div style="color:var(--gold-light);font-size:13px;font-weight:600">${c.name}</div>
+          <div class="mono" style="color:var(--text-muted);font-size:9px">${c.role}</div>
+        </div>
+      </div>
+      <div style="color:var(--text-dim);font-size:11px;line-height:1.7">
+        <div style="margin-bottom:3px"><span style="color:var(--text-muted);font-size:9px">外貌 </span>${c.appearance}</div>
+        <div><span style="color:var(--text-muted);font-size:9px">性格 </span>${c.personality}</div>
+      </div>
+    </div>
+  `).join("");
+
+  $("sceneCount").textContent = a.scenes?.length || 0;
+  $("sceneGrid").innerHTML = (a.scenes || []).map(s => `
+    <div class="card">
+      <div style="color:var(--gold-light);font-size:13px;font-weight:600;margin-bottom:5px">${s.name}</div>
+      <div style="color:var(--text-dim);font-size:11px;line-height:1.7;margin-bottom:6px">${s.description}</div>
+      <span class="mood-tag mono">${s.mood}</span>
+    </div>
+  `).join("");
+
+  renderModelChips("modelChips2", state.boardModel, id => {
+    state.boardModel = id;
+    renderModelChips("modelChips2", state.boardModel, arguments.callee);
+    const m = MODELS.find(x => x.id === id);
+    $("btnBoard").textContent = `用 ${m.icon} ${m.name} 生成分镜 →`;
+  });
+
+  const sm = MODELS.find(x => x.id === state.boardModel);
+  $("btnBoard").textContent = `用 ${sm.icon} ${sm.name} 生成分镜 →`;
+  $("btnBoard").onclick = doBoard;
+}
+
+async function doBoard() {
+  hideError();
+  const sm = MODELS.find(x => x.id === state.boardModel);
+  $("loadMsg2").textContent = `${sm.name} 正在生成分镜...`;
+  goStep(3);
+  try {
+    // 🔒 只发送小说文本、资产和模型选择
+    const result = await apiCall("storyboard", {
+      novel_text: state.novelText,
+      assets: state.assets,
+      model: state.boardModel,
+    });
+    state.storyboard = result.storyboard || result;
+    renderStoryboard();
+    goStep(4);
+  } catch (e) {
+    showError("分镜生成失败：" + e.message);
+    goStep(2);
+  }
+}
+
+function renderStoryboard() {
+  const board = Array.isArray(state.storyboard) ? state.storyboard : [];
+  $("shotCount").textContent = board.length + " 镜头";
+  $("shotList").innerHTML = board.map((s, i) => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;gap:7px;align-items:center">
+          <span class="mono" style="font-size:10px;color:var(--gold);background:var(--gold-dim);padding:2px 7px;border-radius:3px">SHOT ${String(s.shot_number || i+1).padStart(2,"0")}</span>
+          <span class="mono" style="font-size:10px;color:var(--text-muted)">${s.shot_type}</span>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center">
+          <span class="mono" style="font-size:10px;color:var(--text-muted)">${s.duration}s</span>
+          <span class="mono" style="font-size:9px;color:var(--accent);background:rgba(42,107,90,0.07);padding:2px 6px;border-radius:3px">${s.transition}</span>
+        </div>
+      </div>
+      <div style="color:var(--text);font-size:13px;line-height:1.7">${s.description_cn}</div>
+      <div class="shot-prompt-box">
+        <div class="mono" style="font-size:9px;color:var(--text-muted);margin-bottom:4px;letter-spacing:0.06em">VIDEO PROMPT</div>
+        <div class="mono" style="font-size:11px;color:var(--gold-light);line-height:1.7">${s.prompt_en}</div>
+        <button class="btn-copy mono" onclick="copyPrompt(this, '${encodeURIComponent(s.prompt_en)}')">复制</button>
+      </div>
+    </div>
+  `).join("");
+
+  $("btnExport").onclick = () => {
+    const text = board.map((s,i) =>
+      `--- SHOT ${String(s.shot_number||i+1).padStart(2,"0")} | ${s.shot_type} | ${s.duration}s | ${s.transition} ---\n中文: ${s.description_cn}\nPrompt: ${s.prompt_en}\n`
+    ).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+    a.download = "storyboard.txt"; a.click();
+  };
+}
+
+function copyPrompt(btn, encoded) {
+  navigator.clipboard.writeText(decodeURIComponent(encoded));
+  btn.textContent = "已复制 ✓";
+  btn.classList.add("copied");
+  setTimeout(() => { btn.textContent = "复制"; btn.classList.remove("copied"); }, 1800);
+}
+
+init();
+</script>
+</body>
+</html>
