@@ -297,7 +297,7 @@ function handleFile(f) {
     $("uploadIcon").textContent = "📄";
     $("uploadLabel").textContent = f.name;
     $("uploadLabel").style.color = "var(--success)";
-    zone.classList.add("has-file");
+    $("uploadZone").classList.add("has-file");
     $("previewName").textContent = f.name;
     $("previewCount").textContent = state.novelText.length.toLocaleString() + " 字";
     $("previewText").textContent = state.novelText.slice(0, 400);
