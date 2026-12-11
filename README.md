@@ -2,6 +2,8 @@
 
 将小说文本自动转换为AI视频生成提示词的工作流应用。
 
+[免上传体验《这颗算试吃》](https://ai-novel-tool.vercel.app/demo.html) · 从三段原创文字读到六个分镜，对照 DeepSeek 当次输出，查看两处镜头修订。也可以离线打开 [案例文件](frontend/demo.html)。
+
 ## ✨ 功能
 
 - **两步工作流**：上传小说 → 提炼人物/场景资产 → 生成视频分镜提示词
@@ -16,7 +18,8 @@ novel-storyboard-app/
 ├── api/
 │   └── index.py          # 🔒 后端 API（提示词模板在这里，用户看不到）
 ├── frontend/
-│   └── index.html         # 前端页面（无任何提示词内容）
+│   ├── index.html         # 上传与生成工作台
+│   └── demo.html          # 可离线阅读的案例，含实际生成结果
 ├── requirements.txt       # Python 依赖
 ├── vercel.json            # Vercel 部署配置
 └── README.md
