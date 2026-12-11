@@ -39,6 +39,9 @@ body { min-height: 100vh; background: var(--bg); color: var(--text); font-family
 .model-chip { display: flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 7px; background: var(--surface); border: 1.5px solid var(--border); color: var(--text-dim); cursor: pointer; font-size: 12px; transition: all 0.15s; }
 .model-chip.active { border-color: currentColor; }
 .model-desc { color: var(--text-muted); font-size: 11px; margin-bottom: 16px; }
+.demo-link { display:block; padding:14px 18px; margin-bottom:20px; border:1px solid #645736; border-radius:9px; color:var(--gold-light); text-decoration:none; background:var(--surface); }
+.demo-link span { display:block; margin-top:3px; color:#b8b4a9; font-size:12px; }
+.demo-link:hover,.demo-link:focus-visible { border-color:var(--gold-light); }
 
 /* Upload */
 .upload-zone { border: 1.5px dashed var(--text-muted); border-radius: 11px; padding: 40px 20px; text-align: center; cursor: pointer; background: var(--surface); transition: all 0.3s; }
@@ -104,6 +107,7 @@ body { min-height: 100vh; background: var(--bg); color: var(--text); font-family
 
   <!-- Step 0: Upload -->
   <div id="step0">
+    <a class="demo-link" href="./demo.html"><strong>免上传看分镜案例 · 《这颗算试吃》 →</strong><span>从三段原文到六个镜头，对照初稿看台词与站位怎么改。</span></a>
     <div class="model-chips" id="modelChips"></div>
     <div class="model-desc mono" id="modelDesc"></div>
 
@@ -180,10 +184,13 @@ const API_BASE = "";  // 同域部署，留空即可；跨域时填后端地址
 
 const MODELS = [
   { id: "claude",   name: "Claude",   full: "Claude Sonnet 4",   color: "#d4a27a", icon: "◈", desc: "推理与创作俱佳" },
-  { id: "deepseek", name: "DeepSeek", full: "DeepSeek V4 Pro",   color: "#4a9eff", icon: "◆", desc: "性价比高，中文优秀" },
+  { id: "deepseek", name: "DeepSeek", full: "DeepSeek",          color: "#4a9eff", icon: "◆", desc: "中文写作与分镜" },
   { id: "gemini",   name: "Gemini",   full: "Gemini 3.1 Pro",    color: "#4a8fc2", icon: "◇", desc: "多模态能力强" },
   { id: "openai",   name: "GPT",      full: "GPT-5.5",           color: "#10a37f", icon: "○", desc: "全能型通用模型" },
 ];
+
+const requestedModel = new URLSearchParams(window.location.search).get("model");
+const initialModel = MODELS.some(model => model.id === requestedModel) ? requestedModel : "claude";
 
 let state = {
   step: 0,
@@ -191,8 +198,8 @@ let state = {
   fileName: "",
   assets: null,
   storyboard: null,
-  extractModel: "claude",
-  boardModel: "claude",
+  extractModel: initialModel,
+  boardModel: initialModel,
 };
 
 // --- Render helpers ---
@@ -263,16 +270,14 @@ function goStep(n) {
 // --- Init ---
 function init() {
   renderStepBar();
-  renderModelChips("modelChips", state.extractModel, id => {
+  function selectExtractModel(id) {
     state.extractModel = id;
-    renderModelChips("modelChips", state.extractModel, arguments.callee);
+    renderModelChips("modelChips", id, selectExtractModel);
     const m = MODELS.find(x => x.id === id);
     $("modelDesc").textContent = `${m.full} — ${m.desc}`;
     $("btnExtract").textContent = `用 ${m.icon} ${m.name} 提炼资产 →`;
-  });
-  const em = MODELS.find(x => x.id === state.extractModel);
-  $("modelDesc").textContent = `${em.full} — ${em.desc}`;
-  $("btnExtract").textContent = `用 ${em.icon} ${em.name} 提炼资产 →`;
+  }
+  selectExtractModel(state.extractModel);
 
   // File upload
   const fileInput = $("fileInput");
@@ -357,15 +362,13 @@ function renderAssets() {
     </div>
   `).join("");
 
-  renderModelChips("modelChips2", state.boardModel, id => {
+  function selectBoardModel(id) {
     state.boardModel = id;
-    renderModelChips("modelChips2", state.boardModel, arguments.callee);
+    renderModelChips("modelChips2", id, selectBoardModel);
     const m = MODELS.find(x => x.id === id);
     $("btnBoard").textContent = `用 ${m.icon} ${m.name} 生成分镜 →`;
-  });
-
-  const sm = MODELS.find(x => x.id === state.boardModel);
-  $("btnBoard").textContent = `用 ${sm.icon} ${sm.name} 生成分镜 →`;
+  }
+  selectBoardModel(state.boardModel);
   $("btnBoard").onclick = doBoard;
 }
 
