@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#162f2b">
+  <meta name="description" content="跟着一颗栗子，从三段原创文字走到六个分镜。查看 DeepSeek 实际初稿，对照原文检查台词和人物站位。">
+  <title>这颗算试吃 · 分镜工作台案例</title>
+  <style>
+    :root { color-scheme:light; --paper:#f7f4ec; --ink:#182e29; --subtle:#415a51; --line:#c8c6b4; --accent:#853f24; --light:#faf5e8; }
+    * { box-sizing:border-box; }
+    html { scroll-padding-top:1rem; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+    a { color:inherit; text-underline-offset:.22em; }
+    a:hover,summary:hover,button:hover { text-decoration:underline; }
+    a:focus-visible,summary:focus-visible,button:focus-visible { outline:3px solid #ac6a17; outline-offset:3px; }
+    .wrap { max-width:68rem; margin:0 auto; padding:0 clamp(1rem,5vw,4rem); }
+    .bar { background:#162f2b; color:#fbf7e8; border-bottom:1px solid #546159; }
+    .bar .wrap { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding-block:.5rem; flex-wrap:wrap; }
+    .bar a,.nav a { display:inline-flex; align-items:center; min-height:44px; }
+    .bar a { font-size:.9rem; text-decoration:none; }
+    .hero { background:#162f2b; color:var(--light); padding:clamp(2rem,6vw,5.5rem) 0 clamp(2.25rem,6vw,4.5rem); }
+    .hero .wrap { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(15rem,.9fr); gap:clamp(2rem,6vw,5rem); align-items:end; }
+    h1,h2,h3,p,dl,dd,figure,blockquote { margin:0; }
+    h1,h2,.source p,.question { font-family:"Songti SC","Noto Serif CJK SC","STSong",serif; }
+    h1 { font-size:clamp(2.85rem,6vw,5.25rem); line-height:1.18; letter-spacing:-.045em; margin:.4rem 0 .8rem; }
+    h2 { font-size:clamp(1.65rem,4.5vw,2.6rem); line-height:1.3; margin-bottom:.9rem; }
+    h3 { font-size:1.1rem; line-height:1.5; }
+    .eyebrow,.shot-meta,.cut { font-size:.8rem; font-weight:650; }
+    .eyebrow { color:#ffcb8d; }
+    .lead { color:#e1e7dc; max-width:31rem; }
+    .hook { padding-left:1.25rem; border-left:2px solid #d19b5d; }
+    .question { font-size:clamp(1.16rem,2.5vw,1.55rem); line-height:1.5; margin-bottom:.5rem; }
+    .hook a { color:#ffcb8d; display:inline-flex; align-items:center; min-height:44px; font-weight:650; }
+    .nav { border-bottom:1px solid var(--line); }
+    .nav .wrap { display:flex; flex-wrap:wrap; gap:0 1.4rem; }
+    .nav a { text-decoration:none; font-size:.92rem; }
+    main section { padding-block:clamp(2rem,6vw,4rem); border-bottom:1px solid var(--line); }
+    .two { display:grid; grid-template-columns:minmax(10rem,1fr) minmax(0,2.1fr); gap:1rem 2.2rem; }
+    .caption,.cut { color:var(--subtle); }
+    .caption { font-size:.92rem; max-width:48rem; }
+    .source p { font-size:clamp(1.08rem,2vw,1.27rem); line-height:1.9; margin-bottom:.65rem; }
+    .source p:last-child { margin-bottom:0; }
+    .asset-grid,.review-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
+    .asset-grid { margin-top:1.2rem; }
+    .asset-grid h3 { margin-bottom:.5rem; }
+    details { overflow-wrap:anywhere; }
+    summary { cursor:pointer; min-height:44px; align-content:center; padding:.48rem 0; }
+    .asset { border-top:1px solid var(--line); }
+    .asset dl { padding:0 0 .75rem; }
+    .asset dt { color:var(--accent); font-size:.82rem; font-weight:650; margin-top:.3rem; }
+    .style { margin-top:.8rem; color:var(--subtle); }
+    .shots { list-style:none; margin:1.35rem 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem 2rem; }
+    .shot { padding:.8rem 0; border-top:2px solid #63756b; }
+    .shot-meta { display:flex; justify-content:space-between; color:var(--accent); font-variant-numeric:tabular-nums; }
+    .shot h3 { margin:.4rem 0; }
+    .prompt { margin:.4rem 0; color:var(--subtle); }
+    .prompt summary { font-size:.88rem; }
+    .prompt p { font-size:.92rem; line-height:1.6; padding:.25rem 0; }
+    .review-grid { margin:1.15rem 0 0; }
+    .review { border:1px solid var(--line); background:#fffdf6; padding:clamp(1rem,2.4vw,1.5rem); }
+    .review h3 a { text-decoration:none; }
+    .review dt { color:var(--accent); font-size:.82rem; font-weight:700; margin:.8rem 0 .15rem; }
+    .review dd { line-height:1.7; }
+    .review dd:last-child { border-left:2px solid #bc8452; padding-left:.7rem; }
+    .links { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; margin-top:1rem; }
+    .primary,.download { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border-radius:.25rem; padding:.45rem .9rem; font:inherit; font-weight:650; text-decoration:none; cursor:pointer; }
+    .primary { color:var(--light); background:#183d34; }
+    .download { color:var(--ink); background:transparent; border:1px solid #727e70; }
+    footer { padding:1rem 0 2rem; font-size:.9rem; }
+    @media(max-width:660px) { .hero .wrap,.two,.shots,.review-grid { grid-template-columns:1fr; } .hero .wrap { gap:1.25rem; } .nav .wrap { gap:0 1rem; } }
+    @media(max-width:440px) { .asset-grid { grid-template-columns:1fr; gap:.85rem; } .bar a { font-size:.84rem; } }
+  </style>
+</head>
+<body>
+  <header class="bar"><div class="wrap"><a href="https://ai-novel-tool.vercel.app/?model=deepseek">← 小说转分镜工作台</a><a href="https://yamgqiu-cmd.github.io/qiutian-studio/">yang qiu 的作品集 ↗</a></div></header>
+  <div class="hero"><div class="wrap">
+    <div><p class="eyebrow">分镜工作台 · 公开制作案例</p><h1>这颗算试吃</h1><p class="lead">三段文字，一颗栗子。从原文读到六镜初稿，再看两处影响拍摄的修改。</p></div>
+    <aside class="hook"><p class="question">上一镜女孩还在车门口，下一镜怎么就坐到了窗边？</p><a href="#review">直接看镜头修订 ↓</a></aside>
+  </div></div>
+  <nav class="nav" aria-label="案例目录"><div class="wrap"><a href="#source">读原文</a><a href="#assets">角色与场景</a><a href="#shots">六镜初稿</a><a href="#review">修订对照</a></div></nav>
+  <main class="wrap">
+    <section class="two" id="source"><div><h2>原文</h2><p class="caption">为演示工作台而写的原创片段。</p></div><div class="source"><p>末班公交的车门还开着。女孩站在门里翻空衣袋，只摸出一张车票。卖栗子的阿姨从雨棚下追上来，把热纸袋往她怀里一送。女孩退了半步：“姨，我没带钱。”</p><p>阿姨把纸袋收回左手，右手剥出一颗栗子，放进女孩掌心：“这颗算试吃。”</p><p>车门合上。女孩把栗子掰成两半，一半塞给身旁的弟弟。隔着车窗，阿姨左手拎着纸袋，右手朝他们挥了挥。</p></div></section>
+    <section id="assets"><h2>角色与场景</h2><p class="caption">工作台先从原文提取角色、场景与风格。点开名称可查看 DeepSeek 返回的设定。</p>
+      <div class="asset-grid"><div><h3>3 个角色</h3><details class="asset"><summary>女孩</summary><dl><dt>身份</dt><dd>故事主角，接受栗子试吃并分给弟弟的乘客</dd><dt>外貌</dt><dd>未明确描述，从情节推断为年轻女性，穿着普通，可能背着书包或提着行李，站在公交车门内翻找空衣袋</dd><dt>性格</dt><dd>诚实、有礼貌、懂得分享、谨慎（后退半步表示歉意）</dd></dl></details><details class="asset"><summary>卖栗子的阿姨</summary><dl><dt>身份</dt><dd>故事中的施予者，推动温情情节的关键人物</dd><dt>外貌</dt><dd>未明确描述，从情节推断为中年女性，在雨棚下摆摊，左手拎纸袋，右手能剥栗子</dd><dt>性格</dt><dd>善良、慷慨、温暖、体贴，主动追送栗子且用“试吃”化解尴尬</dd></dl></details><details class="asset"><summary>弟弟</summary><dl><dt>身份</dt><dd>次要角色，体现女孩的分享行为</dd><dt>外貌</dt><dd>未明确描述，从情节推断为年幼男孩，坐在女孩身旁</dd><dt>性格</dt><dd>未明确描述，接受姐姐分享的栗子</dd></dl></details></div><div><h3>3 个场景</h3><details class="asset"><summary>末班公交车门处</summary><dl><dt>场景</dt><dd>夜晚的末班公交车，车门还开着，车内灯光昏暗，女孩站在门内翻找衣袋，车外是雨棚下的栗子摊</dd><dt>气氛</dt><dd>安静、略带凉意的夜晚氛围</dd></dl></details><details class="asset"><summary>雨棚下的栗子摊</summary><dl><dt>场景</dt><dd>卖栗子的阿姨在雨棚下摆摊，热纸袋冒着热气，阿姨从雨棚下追到车门边</dd><dt>气氛</dt><dd>温暖、市井烟火气</dd></dl></details><details class="asset"><summary>公交车窗内外</summary><dl><dt>场景</dt><dd>车门合上后，女孩和弟弟坐在车内，隔着车窗，阿姨左手拎纸袋右手挥手告别</dd><dt>气氛</dt><dd>温情、依依不舍</dd></dl></details></div></div>
+      <details class="style"><summary>模型的风格建议</summary><p>写实温情风格，注重日常细节与光影对比（夜晚公交的冷光与栗子摊的暖光），色调偏暖，突出人与人之间的善意与微小感动</p></details>
+    </section>
+    <section id="shots"><h2>六镜初稿</h2><p class="caption">工作台将原文与上一步的设定一起交给 DeepSeek。以下保留整次生成结果。时间轴按模型建议时长累加，共 24 秒。</p>
+      <ol class="shots"><li class="shot" id="shot-1">
+      <div class="shot-meta"><span>镜头 01</span><span>00–05 秒</span></div>
+      <h3>全景</h3><p class="raw-shot">夜晚的末班公交车停靠在站台，车门敞开，车内灯光昏暗，女孩站在门内低头翻找空衣袋，车外雨棚下的栗子摊冒着热气。</p>
+      <details class="prompt"><summary>英文生成提示词</summary><p lang="en">Cinematic wide shot, night scene, a last bus stopped at a bus stop with its door open, dim warm interior light. A young woman stands inside the doorway, searching her empty coat pockets. Outside, a chestnut stall under a rain canopy glows with warm light and rising steam. Cool blue night tones contrast with the warm amber light of the stall. Slow push-in camera movement, realistic style, quiet chilly atmosphere.</p></details>
+      <p class="cut">转场 · 淡入</p></li>
+<li class="shot" id="shot-2">
+      <div class="shot-meta"><span>镜头 02</span><span>05–09 秒</span></div>
+      <h3>中景</h3><p class="raw-shot">卖栗子的阿姨从雨棚下快步追到车门边，手里拎着冒热气的纸袋，递给女孩。</p>
+      <details class="prompt"><summary>英文生成提示词</summary><p lang="en">Cinematic medium shot, a middle-aged woman vendor hurries from under a rain canopy toward the bus door, holding a steaming paper bag in her hand, offering it to the young woman at the door. Warm streetlight and stall light illuminate her kind face. Slight handheld camera following her movement, realistic texture, warm and bustling night market atmosphere.</p></details>
+      <p class="cut">转场 · 硬切</p></li>
+<li class="shot" id="shot-3">
+      <div class="shot-meta"><span>镜头 03</span><span>09–13 秒</span></div>
+      <h3>近景</h3><p class="raw-shot">女孩后退半步，歉意地摇头，阿姨把纸袋收回左手，右手利落地剥出一颗金黄的栗子。</p>
+      <details class="prompt"><summary>英文生成提示词</summary><p lang="en">Cinematic close-up, the young woman takes a half step back with an apologetic expression, shaking her head slightly. The vendor pulls the paper bag back to her left hand and swiftly peels a golden chestnut with her right hand. Shallow depth of field, warm light on the chestnut, gentle camera static with subtle focus rack from the girl&#x27;s face to the peeling hands.</p></details>
+      <p class="cut">转场 · 硬切</p></li>
+<li class="shot" id="shot-4">
+      <div class="shot-meta"><span>镜头 04</span><span>13–16 秒</span></div>
+      <h3>特写</h3><p class="raw-shot">阿姨将剥好的栗子放进女孩掌心，女孩低头看着掌心的栗子，眼神感动。</p>
+      <details class="prompt"><summary>英文生成提示词</summary><p lang="en">Cinematic extreme close-up, the vendor places the peeled golden chestnut into the young woman&#x27;s open palm. The girl looks down at the chestnut in her hand, her eyes showing gentle gratitude. Warm soft light, shallow depth of field, slow motion, intimate and tender mood, realistic skin and texture details.</p></details>
+      <p class="cut">转场 · 硬切</p></li>
+<li class="shot" id="shot-5">
+      <div class="shot-meta"><span>镜头 05</span><span>16–20 秒</span></div>
+      <h3>中景</h3><p class="raw-shot">公交车门缓缓合上，女孩和弟弟坐在靠窗的位置，女孩把栗子掰成两半，一半塞给弟弟。</p>
+      <details class="prompt"><summary>英文生成提示词</summary><p lang="en">Cinematic medium shot inside the bus, the bus door slowly closes. The young woman and her little brother sit by the window. She breaks the chestnut into two halves and gives one half to her brother. Dim warm interior light, gentle camera dolly in, realistic and heartwarming family moment.</p></details>
+      <p class="cut">转场 · 叠化</p></li>
+<li class="shot" id="shot-6">
+      <div class="shot-meta"><span>镜头 06</span><span>20–24 秒</span></div>
+      <h3>中景（窗外视角）</h3><p class="raw-shot">隔着车窗，阿姨左手拎着纸袋，右手朝车内的姐弟俩挥手告别，脸上带着温暖的笑容。</p>
+      <details class="prompt"><summary>英文生成提示词</summary><p lang="en">Cinematic medium shot from outside the bus window, the vendor stands under the rain canopy holding the paper bag in her left hand, waving goodbye with her right hand toward the girl and her brother inside the bus. She has a warm smile on her face. The bus window reflects the warm stall light, night street background, gentle camera static, emotional and lingering farewell atmosphere, realistic style.</p></details>
+      <p class="cut">转场 · 淡出</p></li></ol>
+    </section>
+    <section id="review"><h2>两处镜头修订</h2><p class="caption">对照原文，纸袋始终在阿姨手里。需要再处理的是试吃的那句台词，以及车门合上前后姐弟的站位。以下修订由 Codex 按原文示范。</p>
+      <div class="review-grid">
+        <article class="review"><h3><a href="#shot-4">镜头 04 · 让女孩有理由接下栗子</a></h3><dl>
+          <dt>模型初稿</dt><dd>阿姨将剥好的栗子放进女孩掌心，女孩低头看着掌心的栗子，眼神感动。</dd>
+          <dt>原文依据</dt><dd>“这颗算试吃。”女孩刚说自己没带钱，阿姨递来的这句话给了她接下栗子的理由。</dd>
+          <dt>修订示例</dt><dd>阿姨左手留着纸袋，右手把剥好的栗子放进女孩摊开的掌心。女孩抬眼。阿姨说“这颗算试吃。”女孩这才合拢手指。</dd>
+        </dl></article>
+        <article class="review"><h3><a href="#shot-5">镜头 05 · 接住上一镜的站位</a></h3><dl>
+          <dt>模型初稿</dt><dd>公交车门缓缓合上，女孩和弟弟坐在靠窗的位置，女孩把栗子掰成两半，一半塞给弟弟。</dd>
+          <dt>原文依据</dt><dd>开场写女孩“站在门里”，关门后弟弟就在她“身旁”。原文没有换座的动作。</dd>
+          <dt>修订示例</dt><dd>车门合上。女孩仍站在门内，镜头顺着她的手落到身旁弟弟的掌心。她把栗子掰成两半，塞给弟弟一半。弟弟接稳，切到窗外阿姨挥动的右手。</dd>
+        </dl></article>
+      </div>
+    </section>
+    <section><h2>这次生成的记录</h2><p class="caption">2026 年 12 月 11 日，工作台在线调用 DeepSeek 完成两步生成。此页保存了当次输出，打开即可解读。JSON 包含输入原文和两步接口返回的数据。</p>
+      <div class="links"><a class="primary" href="https://ai-novel-tool.vercel.app/?model=deepseek">用自己的文本试试 ↗</a><button type="button" class="download" id="download" hidden>下载本次输入与输出（JSON）</button><a href="https://github.com/yamgqiu-cmd/ai-novel-tool">查看工作台源码 ↗</a></div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://yamgqiu-cmd.github.io/qiutian-studio/">返回 yang qiu 的作品集</a></footer>
+  <script type="application/json" id="case-record">{
+  "title": "这颗算试吃",
+  "source": "末班公交的车门还开着。女孩站在门里翻空衣袋，只摸出一张车票。卖栗子的阿姨从雨棚下追上来，把热纸袋往她怀里一送。女孩退了半步：“姨，我没带钱。”\n\n阿姨把纸袋收回左手，右手剥出一颗栗子，放进女孩掌心：“这颗算试吃。”\n\n车门合上。女孩把栗子掰成两半，一半塞给身旁的弟弟。隔着车窗，阿姨左手拎着纸袋，右手朝他们挥了挥。",
+  "provider": "DeepSeek",
+  "captured_at": "2026-12-11T14:47:12+08:00",
+  "extract": {
+    "characters": [
+      {
+        "name": "女孩",
+        "appearance": "未明确描述，从情节推断为年轻女性，穿着普通，可能背着书包或提着行李，站在公交车门内翻找空衣袋",
+        "personality": "诚实、有礼貌、懂得分享、谨慎（后退半步表示歉意）",
+        "role": "故事主角，接受栗子试吃并分给弟弟的乘客"
+      },
+      {
+        "name": "卖栗子的阿姨",
+        "appearance": "未明确描述，从情节推断为中年女性，在雨棚下摆摊，左手拎纸袋，右手能剥栗子",
+        "personality": "善良、慷慨、温暖、体贴，主动追送栗子且用“试吃”化解尴尬",
+        "role": "故事中的施予者，推动温情情节的关键人物"
+      },
+      {
+        "name": "弟弟",
+        "appearance": "未明确描述，从情节推断为年幼男孩，坐在女孩身旁",
+        "personality": "未明确描述，接受姐姐分享的栗子",
+        "role": "次要角色，体现女孩的分享行为"
+      }
+    ],
+    "scenes": [
+      {
+        "name": "末班公交车门处",
+        "description": "夜晚的末班公交车，车门还开着，车内灯光昏暗，女孩站在门内翻找衣袋，车外是雨棚下的栗子摊",
+        "mood": "安静、略带凉意的夜晚氛围"
+      },
+      {
+        "name": "雨棚下的栗子摊",
+        "description": "卖栗子的阿姨在雨棚下摆摊，热纸袋冒着热气，阿姨从雨棚下追到车门边",
+        "mood": "温暖、市井烟火气"
+      },
+      {
+        "name": "公交车窗内外",
+        "description": "车门合上后，女孩和弟弟坐在车内，隔着车窗，阿姨左手拎纸袋右手挥手告别",
+        "mood": "温情、依依不舍"
+      }
+    ],
+    "style": "写实温情风格，注重日常细节与光影对比（夜晚公交的冷光与栗子摊的暖光），色调偏暖，突出人与人之间的善意与微小感动"
+  },
+  "storyboard": {
+    "storyboard": [
+      {
+        "shot_number": 1,
+        "shot_type": "全景",
+        "description_cn": "夜晚的末班公交车停靠在站台，车门敞开，车内灯光昏暗，女孩站在门内低头翻找空衣袋，车外雨棚下的栗子摊冒着热气。",
+        "prompt_en": "Cinematic wide shot, night scene, a last bus stopped at a bus stop with its door open, dim warm interior light. A young woman stands inside the doorway, searching her empty coat pockets. Outside, a chestnut stall under a rain canopy glows with warm light and rising steam. Cool blue night tones contrast with the warm amber light of the stall. Slow push-in camera movement, realistic style, quiet chilly atmosphere.",
+        "duration": 5,
+        "transition": "淡入"
+      },
+      {
+        "shot_number": 2,
+        "shot_type": "中景",
+        "description_cn": "卖栗子的阿姨从雨棚下快步追到车门边，手里拎着冒热气的纸袋，递给女孩。",
+        "prompt_en": "Cinematic medium shot, a middle-aged woman vendor hurries from under a rain canopy toward the bus door, holding a steaming paper bag in her hand, offering it to the young woman at the door. Warm streetlight and stall light illuminate her kind face. Slight handheld camera following her movement, realistic texture, warm and bustling night market atmosphere.",
+        "duration": 4,
+        "transition": "硬切"
+      },
+      {
+        "shot_number": 3,
+        "shot_type": "近景",
+        "description_cn": "女孩后退半步，歉意地摇头，阿姨把纸袋收回左手，右手利落地剥出一颗金黄的栗子。",
+        "prompt_en": "Cinematic close-up, the young woman takes a half step back with an apologetic expression, shaking her head slightly. The vendor pulls the paper bag back to her left hand and swiftly peels a golden chestnut with her right hand. Shallow depth of field, warm light on the chestnut, gentle camera static with subtle focus rack from the girl's face to the peeling hands.",
+        "duration": 4,
+        "transition": "硬切"
+      },
+      {
+        "shot_number": 4,
+        "shot_type": "特写",
+        "description_cn": "阿姨将剥好的栗子放进女孩掌心，女孩低头看着掌心的栗子，眼神感动。",
+        "prompt_en": "Cinematic extreme close-up, the vendor places the peeled golden chestnut into the young woman's open palm. The girl looks down at the chestnut in her hand, her eyes showing gentle gratitude. Warm soft light, shallow depth of field, slow motion, intimate and tender mood, realistic skin and texture details.",
+        "duration": 3,
+        "transition": "硬切"
+      },
+      {
+        "shot_number": 5,
+        "shot_type": "中景",
+        "description_cn": "公交车门缓缓合上，女孩和弟弟坐在靠窗的位置，女孩把栗子掰成两半，一半塞给弟弟。",
+        "prompt_en": "Cinematic medium shot inside the bus, the bus door slowly closes. The young woman and her little brother sit by the window. She breaks the chestnut into two halves and gives one half to her brother. Dim warm interior light, gentle camera dolly in, realistic and heartwarming family moment.",
+        "duration": 4,
+        "transition": "叠化"
+      },
+      {
+        "shot_number": 6,
+        "shot_type": "中景（窗外视角）",
+        "description_cn": "隔着车窗，阿姨左手拎着纸袋，右手朝车内的姐弟俩挥手告别，脸上带着温暖的笑容。",
+        "prompt_en": "Cinematic medium shot from outside the bus window, the vendor stands under the rain canopy holding the paper bag in her left hand, waving goodbye with her right hand toward the girl and her brother inside the bus. She has a warm smile on her face. The bus window reflects the warm stall light, night street background, gentle camera static, emotional and lingering farewell atmosphere, realistic style.",
+        "duration": 4,
+        "transition": "淡出"
+      }
+    ]
+  }
+}</script>
+  <script>
+    const download = document.getElementById("download");
+    download.hidden = false;
+    download.addEventListener("click", () => {
+      const json = document.getElementById("case-record").textContent;
+      const url = URL.createObjectURL(new Blob([json], {type:"application/json;charset=utf-8"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "chestnut-storyboard.json";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
